@@ -172,19 +172,9 @@ export class WeightStrategies {
      * This will use up a lot more memory than doing it any other way.
      */
     static calculateWeightsFn(points, getValueFromPointFn, calculateWeightsFn) {
-        const pointToValueMap = {};
-        const values = [];
-        points.forEach(p => {
-            const value = getValueFromPointFn[p];
-            pointToValueMap[p] = value;
-            values.push(value);
-        });
-        const weights = calculateWeightsFn(values);
-        const weightMap = {};
-        points.reverse().forEach(p => {
-            weightMap[p] = weights.pop();
-        });
-        return (point) => weightMap[point];
+        const weights = calculateWeightsFn(points.map(p => getValueFromPointFn(p)));
+        const weightMap = new Map(points.map((p, i) => [p, weights[i]]));
+        return (point) => weightMap.get(point);
     }
 
     /**

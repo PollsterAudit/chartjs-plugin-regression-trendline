@@ -222,6 +222,13 @@ function testLargeDatasets() {
     assert.strictEqual(WeightStrategies.calculateSoftmaxWeights(values).length, 200000);
 }
 
+function testCalculateWeightsFn() {
+    const points = [{ size: 100 }, { size: 200 }, { size: 300 }];
+    const weightFn = WeightStrategies.calculateWeightsFn(points, p => p.size, WeightStrategies.calculateMinMaxWeights);
+    assert.deepStrictEqual(WeightStrategies.applyWeights(points, weightFn).map(p => p.weight), [0, 0.5, 1]);
+    assert.deepStrictEqual(points.map(p => p.size), [100, 200, 300]); // Order is left untouched
+}
+
 testTranspose();
 testMultiply();
 testLinearSystem();
@@ -244,3 +251,4 @@ testLogarithmicAndPower();
 testLogarithmIgnoresInvalidPoints();
 testZeroWeight();
 testLargeDatasets();
+testCalculateWeightsFn();
