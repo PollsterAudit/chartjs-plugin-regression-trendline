@@ -64,7 +64,7 @@ export class WeightStrategies {
      * https://en.wikipedia.org/wiki/Softmax_function
      */
     static calculateSoftmaxWeights(values) {
-        const max = Math.max(...values);
+        const max = values.reduce((a, b) => Math.max(a, b), -Infinity);
         const exp = values.map(v => Math.exp(v - max));
         const sum = exp.reduce((a, b) => a + b, 0);
         return exp.map(v => v / sum);
@@ -108,8 +108,8 @@ export class WeightStrategies {
      * https://en.wikipedia.org/wiki/Feature_scaling#Rescaling_(min-max_normalization)
      */
     static calculateMinMaxWeights(values) {
-        const min = Math.min(...values);
-        const max = Math.max(...values);
+        const min = values.reduce((a, b) => Math.min(a, b), Infinity);
+        const max = values.reduce((a, b) => Math.max(a, b), -Infinity);
         if (max === min) {
             return values.map(() => 1); // Avoid division by zero
         }
@@ -153,7 +153,7 @@ export class WeightStrategies {
      * Normalize weights to [0, 1]
      */
     static normalizeWeights(weights) {
-        const max = Math.max(...weights);
+        const max = weights.reduce((a, b) => Math.max(a, b), -Infinity);
         return weights.map(w => w / (max || 1));
     }
 

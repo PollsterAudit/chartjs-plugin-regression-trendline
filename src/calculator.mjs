@@ -19,7 +19,7 @@ export class RegressionCalculator {
         }
 
         // Determine the minimum x-value for normalization
-        const xMin = Math.min(...data.map(p => p.x));
+        const xMin = data.reduce((min, p) => Math.min(min, p.x), Infinity);
 
         // Normalize x-values
         const normalizedData = data.map(p => ({
@@ -163,7 +163,7 @@ export class RegressionCalculator {
 
         if (type === 'polynomial') {
             // Scale x to [0, 1], so that the solver behaves the same for any range of x-values
-            const scale = Math.max(...x.map(Math.abs)) || 1;
+            const scale = x.reduce((max, v) => Math.max(max, Math.abs(v)), 0) || 1;
             // A polynomial of degree n can only be fitted using at least n + 1 distinct x-values
             const polyDegree = Math.min(degree, new Set(x).size - 1);
             const X = [], Y = [];

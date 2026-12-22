@@ -1,5 +1,6 @@
 import { Util } from "../src/util.mjs";
 import { RegressionCalculator } from "../src/calculator.mjs";
+import { WeightStrategies } from "../src/weights.mjs";
 import assert from "assert";
 
 function testTranspose() {
@@ -209,6 +210,18 @@ function testZeroWeight() {
     assert(Number.isNaN(RegressionCalculator.computeRegression(outliers, 'local')(5)));
 }
 
+function testLargeDatasets() {
+    // Too many values to be passed as function arguments
+    const values = Array.from({ length: 200000 }, (_, i) => i);
+    const data = values.map(v => ({ x: v, y: v }));
+    for (const type of ['linear', 'polynomial']) {
+        assert(Math.abs(RegressionCalculator.computeRegression(data, type, 2)(5) - 5) < 1e-6);
+    }
+    assert.strictEqual(WeightStrategies.calculateMinMaxWeights(values)[199999], 1);
+    assert.strictEqual(WeightStrategies.normalizeWeights(values)[199999], 1);
+    assert.strictEqual(WeightStrategies.calculateSoftmaxWeights(values).length, 200000);
+}
+
 testTranspose();
 testMultiply();
 testLinearSystem();
@@ -230,3 +243,4 @@ testLinearSmallXRange();
 testLogarithmicAndPower();
 testLogarithmIgnoresInvalidPoints();
 testZeroWeight();
+testLargeDatasets();
