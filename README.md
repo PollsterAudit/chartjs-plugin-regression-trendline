@@ -75,7 +75,7 @@ const config = {
     plugins: {
       regressionTrendline: {
         enabled: true,
-        hidden: false, // when set, overrides the dataset hidden flag
+        hidden: false, // Hides all trendlines when true
         type: 'local', // or 'linear', 'exponential', 'logarithmic', 'power', 'polynomial'
         span: 0.5,     // Only applies for 'local'
         degree: 2,     // Only applies for 'local' or 'polynomial'
@@ -96,7 +96,7 @@ const config = {
 | Option        | Type                                                                               | Description                                                                                       |
 |---------------|------------------------------------------------------------------------------------|---------------------------------------------------------------------------------------------------|
 | `enabled`     | `boolean`                                                                          | Enable/disable the trendline                                                                      |
-| `hidden`      | `boolean`                                                                          | Overrides the dataset hidden flag                                                                 |
+| `hidden`      | `boolean`                                                                          | Hide all trendlines. Trendlines of hidden datasets are always hidden                              |
 | `type`        | `'local' \| 'linear' \| 'exponential' \| 'logarithmic' \| 'power' \| 'polynomial'` | Type of regression                                                                                |
 | `span`        | `number (0–1)`                                                                     | For local regression: percentage of data in the neighborhood                                      |
 | `degree`      | `number (0–3+)`                                                                    | Degree of polynomial for local & polynomial regression. 0 = constant, 1 = linear, etc. Defaults to 2. Not recommended above 3 |
