@@ -87,6 +87,14 @@ export class RegressionCalculator {
     }
 
     static fallbackRegression(data, type, degree) {
+        // Points without a logarithm can't be part of the regression
+        if (type === 'logarithmic' || type === 'power') {
+            data = data.filter(p => p.x > 0);
+        }
+        if (type === 'exponential' || type === 'power') {
+            data = data.filter(p => p.y > 0);
+        }
+
         // Extract normalized x and y arrays from data.
         const x = data.map(p => p.x);
         const y = data.map(p => p.y);

@@ -188,6 +188,17 @@ function testLogarithmicAndPower() {
     });
 }
 
+function testLogarithmIgnoresInvalidPoints() {
+    const invalid = [{ x: 0, y: 5 }, { x: -1, y: 5 }];
+    const xs = [1, 2, 3, 5, 8];
+    const log = RegressionCalculator.computeRegression([...invalid, ...xs.map(x => ({ x, y: Math.log(x) }))], 'logarithmic');
+    assert(Math.abs(log(5) - Math.log(5)) < 1e-6);
+    const power = RegressionCalculator.computeRegression([...invalid, { x: 4, y: 0 }, ...xs.map(x => ({ x, y: x ** 2 }))], 'power');
+    assert(Math.abs(power(5) - 25) < 1e-6);
+    const exp = RegressionCalculator.computeRegression([{ x: 0, y: 0 }, ...xs.map(x => ({ x, y: Math.exp(x) }))], 'exponential');
+    assert(Math.abs(exp(5) - Math.exp(5)) < 1e-6);
+}
+
 testTranspose();
 testMultiply();
 testLinearSystem();
@@ -207,3 +218,4 @@ testSmallWeights();
 testGaussJordanSolveScale();
 testLinearSmallXRange();
 testLogarithmicAndPower();
+testLogarithmIgnoresInvalidPoints();

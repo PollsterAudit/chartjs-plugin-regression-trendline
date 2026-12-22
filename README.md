@@ -99,6 +99,8 @@ const config = {
 | `color`       | `color`                                                                            | Trendline color. Defaults to dataset color                                                        |
 | `borderWidth` | `number`                                                                           | Width of the trendline                                                                            |
 
+> `logarithmic` and `power` ignore points where `x <= 0`, while `exponential` and `power` ignore points where `y <= 0`, since those don't have a logarithm.
+
 ---
 
 ## 🎯 Dataset-level Options
