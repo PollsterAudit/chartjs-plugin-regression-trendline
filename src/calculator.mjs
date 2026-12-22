@@ -87,11 +87,24 @@ export class RegressionCalculator {
             const XTWY = WX.map((row) =>
                 row.reduce((sum, v, i) => sum + v * Y[i], 0)
             );
-            const coeffs = Util.gaussJordanSolve(XTWX, XTWY);
+            const coeffs = RegressionCalculator.solvePolynomial(XTWX, XTWY);
 
             return coeffs[0]; // x0 is at 0, so only the constant is left
         };
         // equation: `local regression (degree ${degree}, span ${span})`
+    }
+
+    // Solves the coefficients of a polynomial, lowering the degree if there isn't enough usable data to solve it.
+    static solvePolynomial(A, b) {
+        for (let n = A.length; n > 1; n--) {
+            try {
+                // The first n rows & columns are the same system, for a polynomial of degree n - 1
+                return Util.gaussJordanSolve(A.slice(0, n).map(row => row.slice(0, n)), b.slice(0, n));
+            } catch {
+                // Try again with a lower degree
+            }
+        }
+        return [b[0] / A[0][0]]; // Weighted average
     }
 
     static fallbackRegression(data, type, degree) {
@@ -180,7 +193,7 @@ export class RegressionCalculator {
             const XT = X[0].map((_, j) => X.map(row => row[j]));
             const XTX = XT.map(row => XT.map(col => row.reduce((a, b, i) => a + b * col[i], 0)));
             const XTY = XT.map(row => row.reduce((a, b, i) => a + b * Y[i], 0));
-            const coeffs = Util.gaussJordanSolve(XTX, XTY);
+            const coeffs = RegressionCalculator.solvePolynomial(XTX, XTY);
 
             return xVal => coeffs.reduce((sum, c, i) => sum + c * ((xVal / scale) ** i), 0);
             // equation: `y = ${coeffs.map((c, i) => `${c.toFixed(2)}x^${i}`).join(' + ')}`

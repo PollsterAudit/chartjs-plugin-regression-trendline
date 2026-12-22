@@ -242,6 +242,15 @@ function testPackageEntry() {
     assert.strictEqual(regressionTrendline.id, 'regressionTrendline');
 }
 
+function testExtremeWeights() {
+    // Only a single point has any meaningful weight
+    const data = Array.from({ length: 10 }, (_, i) => ({ x: i, y: 7, weight: i === 4 ? 1 : 1e-20 }));
+    for (const type of ['local', 'polynomial']) {
+        const predictor = RegressionCalculator.computeRegression(data, type, 3, 0.8);
+        assert(Math.abs(predictor(4.5) - 7) < 1e-6, `${type}: got ${predictor(4.5)}`);
+    }
+}
+
 testTranspose();
 testMultiply();
 testLinearSystem();
@@ -267,3 +276,4 @@ testLargeDatasets();
 testCalculateWeightsFn();
 testZScoreEmpty();
 testPackageEntry();
+testExtremeWeights();
