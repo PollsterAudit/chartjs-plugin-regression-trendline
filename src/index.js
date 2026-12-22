@@ -118,7 +118,7 @@ const regressionPlugin = {
                 return;
             }
 
-            const color = pluginOptions.color || (dataset.borderColor || 'rgba(0,0,0,0.6)');
+            const color = pluginOptions.color || getDatasetColor(chart, dataset, datasetIndex);
 
             const cache = chart.regressionTrendlineCache[datasetIndex];
             if (!cache) {
@@ -152,6 +152,17 @@ const regressionPlugin = {
             ctx.restore();
         });
     }
+};
+
+const getDatasetColor = (chart, dataset, datasetIndex) => {
+    let color = dataset.borderColor;
+    if (typeof color === 'function') { // Scriptable option, let Chart.js resolve it
+        color = chart.getDatasetMeta(datasetIndex).controller.getStyle().borderColor;
+    }
+    if (Array.isArray(color)) { // Color per point
+        color = color[0];
+    }
+    return color || 'rgba(0,0,0,0.6)';
 };
 
 const drawLinearTrendline = (ctx, points, px, py) => {
