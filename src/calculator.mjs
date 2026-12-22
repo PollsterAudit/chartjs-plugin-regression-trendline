@@ -26,35 +26,43 @@ export class RegressionCalculator {
 
     static computeLocalRegression(data, degree = 2, span = 0.3) {
         // For local regression, data is assumed normalized and may contain "weight".
+        // A polynomial of degree n can only be fitted using at least n + 1 distinct x-values
+        const distinctCount = new Set(data.map(p => p.x)).size;
+        const localDegree = Math.min(degree, distinctCount - 1);
+        const bandwidth = Math.min(data.length, Math.max(1, Math.floor(span * data.length)));
+
         return (x0) => {
             // Compute distances using normalized x values.
-            const distances = data.map(p => Math.abs(p.x - x0));
-            const sorted = distances
-                .map((d, i) => ({ index: i, dist: d }))
+            const sorted = data
+                .map(p => ({ point: p, dist: Math.abs(p.x - x0) }))
                 .sort((a, b) => a.dist - b.dist);
-            const bandwidth = Math.floor(span * data.length);
-            const maxDist = sorted[bandwidth - 1]?.dist || 1e-10;
+
+            // Distance needed to reach enough distinct x-values
+            const distinct = new Set();
+            let minDist = 0;
+            for (const { point, dist } of sorted) {
+                distinct.add(point.x);
+                if (distinct.size > localDegree) {
+                    minDist = dist;
+                    break;
+                }
+            }
+
+            // The tricube weight reaches 0 at maxDist, so the neighborhood must extend past the points that are needed
+            const maxDist = Math.max(sorted[bandwidth - 1].dist, minDist * 1.5) || Number.MIN_VALUE;
+            const neighbors = sorted.filter(({ dist }) => dist < maxDist);
 
             const tricube = d => {
                 const w = 1 - Math.pow(d / maxDist, 3);
                 return Math.pow(Math.max(0, w), 3);
             };
 
-            const W = new Array(bandwidth);
-            const X = new Array(bandwidth);
-            const Y = new Array(bandwidth);
-
-            for (let i = 0; i < bandwidth; i++) {
-                const { index } = sorted[i];
-                const xi = data[index].x;
-                const yi = data[index].y;
-                const wCustom = data[index].weight || 1;
-                const dist = Math.abs(xi - x0);
-                // Multiply the tricube weight with the custom point weight
-                W[i] = tricube(dist) * wCustom;
-                X[i] = Array.from({ length: degree + 1 }, (_, d) => Math.pow(xi, d));
-                Y[i] = yi;
-            }
+            // Multiply the tricube weight with the custom point weight
+            const W = neighbors.map(({ point, dist }) => tricube(dist) * (point.weight || 1));
+            const X = neighbors.map(({ point }) =>
+                Array.from({ length: localDegree + 1 }, (_, d) => Math.pow(point.x, d))
+            );
+            const Y = neighbors.map(({ point }) => point.y);
 
             // Weighted least squares: solve (Xᵗ W X) β = Xᵗ W y
             const XT = Util.transpose(X);

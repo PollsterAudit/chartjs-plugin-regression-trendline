@@ -86,6 +86,37 @@ function testQuadraticFit() {
     assert(Math.abs(predictedY - expectedY) < 0.5, `Predicted value ${predictedY} is not close to ${expectedY}`);
 }
 
+function testLocalRegressionSmallDatasets() {
+    // The default span used to select too few points to solve the regression, which would throw
+    for (let n = 1; n <= 20; n++) {
+        const data = Array.from({ length: n }, (_, i) => ({ x: i, y: 2 + 3 * i }));
+        const predictor = RegressionCalculator.computeRegression(data, 'local', 2, 0.3);
+        for (let x = 0; x <= n - 1; x += 0.25) {
+            assert(Math.abs(predictor(x) - (2 + 3 * x)) < 1e-6, `n=${n}, x=${x}: got ${predictor(x)}`);
+        }
+    }
+}
+
+function testLocalRegressionSharedXValues() {
+    // Many points on the same x (E.x. multiple polls on the same day), must not use up the whole neighborhood
+    const data = [];
+    [0, 1, 5, 6, 20, 21, 22, 40].forEach((x, i) => {
+        for (let j = 0; j <= (i % 3) * 4; j++) {
+            data.push({ x, y: 2 + 3 * x });
+        }
+    });
+    const predictor = RegressionCalculator.computeRegression(data, 'local', 2, 0.3);
+    for (let x = 0; x <= 40; x += 0.5) {
+        assert(Math.abs(predictor(x) - (2 + 3 * x)) < 1e-6, `x=${x}: got ${predictor(x)}`);
+    }
+}
+
+function testLocalRegressionLargeSpan() {
+    const data = Array.from({ length: 20 }, (_, i) => ({ x: i, y: 2 + 3 * i }));
+    const predictor = RegressionCalculator.computeRegression(data, 'local', 2, 1.5);
+    assert(Math.abs(predictor(5) - 17) < 1e-6);
+}
+
 testTranspose();
 testMultiply();
 testLinearSystem();
@@ -95,3 +126,6 @@ assert.throws(function(){
 testSimpleGaussJordanSolve();
 testLocalRegression();
 testQuadraticFit();
+testLocalRegressionSmallDatasets();
+testLocalRegressionSharedXValues();
+testLocalRegressionLargeSpan();
