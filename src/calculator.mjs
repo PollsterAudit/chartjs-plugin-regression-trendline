@@ -141,13 +141,15 @@ export class RegressionCalculator {
         }
 
         if (type === 'polynomial') {
+            // Scale x to [0, 1], so that the solver behaves the same for any range of x-values
+            const scale = Math.max(...x.map(Math.abs)) || 1;
             const X = [], Y = [];
             // For weighted least squares, multiply each row by the square root of its weight
             for (let i = 0; i < x.length; i++) {
                 const wSqrt = Math.sqrt(weights[i]);
                 X[i] = [];
                 for (let j = 0; j <= degree; j++) {
-                    X[i][j] = wSqrt * Math.pow(x[i], j);
+                    X[i][j] = wSqrt * Math.pow(x[i] / scale, j);
                 }
                 Y[i] = wSqrt * y[i];
             }
@@ -157,7 +159,7 @@ export class RegressionCalculator {
             const XTY = XT.map(row => row.reduce((a, b, i) => a + b * Y[i], 0));
             const coeffs = Util.gaussJordanSolve(XTX, XTY);
 
-            return xVal => coeffs.reduce((sum, c, i) => sum + c * (xVal ** i), 0);
+            return xVal => coeffs.reduce((sum, c, i) => sum + c * ((xVal / scale) ** i), 0);
             // equation: `y = ${coeffs.map((c, i) => `${c.toFixed(2)}x^${i}`).join(' + ')}`
         }
         throw new Error(`Unsupported regression type: ${type}`);

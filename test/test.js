@@ -131,6 +131,17 @@ function testLocalRegressionXRange() {
     }
 }
 
+function testPolynomialXRange() {
+    const curve = i => 40 + 5 * (i / 100) - 3 * (i / 100) ** 3;
+    for (const [start, step] of [[0, 1e-6], [1.7e12, 86400000]]) {
+        const data = Array.from({ length: 200 }, (_, i) => ({ x: start + i * step, y: curve(i) }));
+        const predictor = RegressionCalculator.computeRegression(data, 'polynomial', 3);
+        for (let i = 0; i < 200; i++) {
+            assert(Math.abs(predictor(start + i * step) - curve(i)) < 1e-6, `step=${step}, i=${i}`);
+        }
+    }
+}
+
 testTranspose();
 testMultiply();
 testLinearSystem();
@@ -144,3 +155,4 @@ testLocalRegressionSmallDatasets();
 testLocalRegressionSharedXValues();
 testLocalRegressionLargeSpan();
 testLocalRegressionXRange();
+testPolynomialXRange();
