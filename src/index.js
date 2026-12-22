@@ -39,6 +39,10 @@ const regressionPlugin = {
 
             // Use the values parsed by Chart.js, so that every data format is supported (labels, dates, custom keys, etc...)
             const meta = chart.getDatasetMeta(datasetIndex);
+            if (!meta.xScale || !meta.yScale) { // Charts without axes (E.x. pie)
+                clearDatasetCache();
+                return;
+            }
             const dataPoints = [];
             for (let i = 0; i < rawData.length; i++) {
                 const parsed = meta.controller.getParsed(i);
@@ -82,8 +86,8 @@ const regressionPlugin = {
             const regression = RegressionCalculator.computeRegression(dataPoints, type, degree, span);
 
             // Determine dynamic resolution based on chart width
-            const xMin = chart.scales.x.min;
-            const xMax = chart.scales.x.max;
+            const xMin = meta.xScale.min;
+            const xMax = meta.xScale.max;
             const step = (xMax - xMin) / steps;
 
             const points = [];
@@ -131,19 +135,21 @@ const regressionPlugin = {
                 return;
             }
 
+            const { xScale, yScale } = chart.getDatasetMeta(datasetIndex);
+
             ctx.lineWidth = borderWidth;
             ctx.strokeStyle = color;
 
             if (type === 'linear' || type === 'exponential' || type === 'logarithmic' || type === 'power') {
                 drawLinearTrendline(ctx, points,
-                    pt => chart.scales.x.getPixelForValue(pt.x),
-                    pt => chart.scales.y.getPixelForValue(pt.y),
+                    pt => xScale.getPixelForValue(pt.x),
+                    pt => yScale.getPixelForValue(pt.y),
                     chart.chartArea
                 );
             } else { // Local & Polynomial
                 drawCurvedTrendline(ctx, points,
-                    pt => chart.scales.x.getPixelForValue(pt.x),
-                    pt => chart.scales.y.getPixelForValue(pt.y),
+                    pt => xScale.getPixelForValue(pt.x),
+                    pt => yScale.getPixelForValue(pt.y),
                     chart.chartArea
                 );
             }
