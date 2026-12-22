@@ -176,6 +176,18 @@ function testLinearSmallXRange() {
     assert(Math.abs(flat(5) - 2) < 1e-6);
 }
 
+function testLogarithmicAndPower() {
+    const xs = [1, 2, 3, 5, 8, 13, 21];
+    const log = x => 2 + 3 * Math.log(x);
+    const power = x => 2 * x ** 1.5;
+    const logPredictor = RegressionCalculator.computeRegression(xs.map(x => ({ x, y: log(x) })), 'logarithmic');
+    const powerPredictor = RegressionCalculator.computeRegression(xs.map(x => ({ x, y: power(x) })), 'power');
+    xs.forEach(x => {
+        assert(Math.abs(logPredictor(x) - log(x)) < 1e-6);
+        assert(Math.abs(powerPredictor(x) - power(x)) < 1e-6);
+    });
+}
+
 testTranspose();
 testMultiply();
 testLinearSystem();
@@ -194,3 +206,4 @@ testPolynomialDegreeTooHigh();
 testSmallWeights();
 testGaussJordanSolveScale();
 testLinearSmallXRange();
+testLogarithmicAndPower();

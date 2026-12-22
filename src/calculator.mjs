@@ -5,6 +5,11 @@ import {Util} from "./util.mjs";
  */
 export class RegressionCalculator {
     static computeRegression(data, type = 'linear', degree = 2, span = 0.3) {
+        // log(x) can't be shifted, so these need the original x-values
+        if (type === 'logarithmic' || type === 'power') {
+            return RegressionCalculator.fallbackRegression(data, type, degree);
+        }
+
         // Determine the minimum x-value for normalization
         const xMin = Math.min(...data.map(p => p.x));
 
