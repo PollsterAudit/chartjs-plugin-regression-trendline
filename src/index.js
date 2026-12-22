@@ -37,20 +37,24 @@ const regressionPlugin = {
                 return;
             }
 
+            // Use the values parsed by Chart.js, so that every data format is supported (labels, dates, custom keys, etc...)
+            const meta = chart.getDatasetMeta(datasetIndex);
+            const dataPoints = [];
+            for (let i = 0; i < rawData.length; i++) {
+                const parsed = meta.controller.getParsed(i);
+                if (!Number.isFinite(parsed?.x) || !Number.isFinite(parsed?.y)) {
+                    continue; // Gaps in the data
+                }
+                // If a plugin option "weightField" is given, we try to use it; otherwise default weight is 1.
+                const weight = pluginOptions.weightField ? rawData[i]?.[pluginOptions.weightField] : null;
+                dataPoints.push({ x: parsed.x, y: parsed.y, weight: weight != null ? Number(weight) : 1 });
+            }
+
             // Must be at least 3 points
-            if (!Array.isArray(rawData) || rawData.length < 3) {
+            if (dataPoints.length < 3) {
                 clearDatasetCache();
                 return;
             }
-
-            // If a plugin option "weightField" is given, we try to use it; otherwise default weight is 1.
-            const dataPoints = rawData.map(pt => ({
-                x: typeof pt.x === 'number' ? pt.x : Number(pt[0]),
-                y: typeof pt.y === 'number' ? pt.y : Number(pt[1]),
-                weight: pluginOptions.weightField && pt[pluginOptions.weightField] != null
-                    ? Number(pt[pluginOptions.weightField])
-                    : 1
-            }));
 
             const uniqueXPoints = [];
             for (const point of dataPoints) {
