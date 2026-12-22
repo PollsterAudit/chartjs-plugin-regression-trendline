@@ -18,11 +18,6 @@ const regressionPlugin = {
 
         const span = pluginOptions.span || 0.3;
 
-        let zoomBounds = null;
-        if ("getZoomedScaleBounds" in chart) { // Zoom plugin support
-            zoomBounds = chart.getZoomedScaleBounds();
-        }
-
         chart.data.datasets.forEach((dataset, datasetIndex) => {
             const clearDatasetCache = () => chart.regressionTrendlineCache &&
                 (chart.regressionTrendlineCache[datasetIndex] = null);
@@ -60,28 +55,17 @@ const regressionPlugin = {
                 return;
             }
 
-            const uniqueXPoints = [];
-            for (const point of dataPoints) {
-                if (!uniqueXPoints.includes(point.x)) {
-                    if (zoomBounds !== null && zoomBounds.x !== null &&
-                        (point.x < zoomBounds.x.min || point.x > zoomBounds.x.max)) {
-                        continue;
-                    }
-                    uniqueXPoints.push(point.x);
-                    if (uniqueXPoints.length > 100) {
-                        break;
-                    }
-                }
-            }
-            if (uniqueXPoints.length <= 1) {
+            // Always count every point, even when zoomed in, since the regression is also done on all of them
+            const uniqueXCount = new Set(dataPoints.map(p => p.x)).size;
+            if (uniqueXCount <= 1) {
                 clearDatasetCache();
                 return;
             }
 
             // Use a linear trendline when there are only 3 points
-            let type = uniqueXPoints.length < 4 ? 'linear' : (pluginOptions.type || 'local');
+            let type = uniqueXCount < 4 ? 'linear' : (pluginOptions.type || 'local');
             const degree = pluginOptions.degree ?? (type === 'local' ? 2 : 1);
-            const steps = pluginOptions.steps || Math.min(50, Math.max(2, uniqueXPoints.length / 2));
+            const steps = pluginOptions.steps || Math.min(50, Math.max(2, uniqueXCount / 2));
 
             const regression = RegressionCalculator.computeRegression(dataPoints, type, degree, span);
 
