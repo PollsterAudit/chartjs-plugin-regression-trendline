@@ -78,9 +78,13 @@ const regressionPlugin = {
                 return;
             }
 
+            // Steps should be evenly spaced on the chart, which isn't the case for the values of a logarithmic axis
+            const isLogAxis = meta.xScale.type === 'logarithmic' && xMin > 0;
             const points = [];
             for (let i = 0; i <= steps; i++) {
-                const x = xMin + (xMax - xMin) * i / steps;
+                const x = isLogAxis
+                    ? xMin * (xMax / xMin) ** (i / steps)
+                    : xMin + (xMax - xMin) * i / steps;
                 const y = regression(x);
                 if (isFinite(y)) {
                     points.push({ x, y });
