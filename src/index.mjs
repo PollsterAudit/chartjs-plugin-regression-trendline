@@ -45,8 +45,11 @@ const regressionPlugin = {
                     continue; // Gaps in the data
                 }
                 // If a plugin option "weightField" is given, we try to use it; otherwise default weight is 1.
-                const weight = pluginOptions.weightField ? rawData[i]?.[pluginOptions.weightField] : null;
-                dataPoints.push({ x: parsed.x, y: parsed.y, weight: weight != null ? Number(weight) : 1 });
+                const weight = Number((pluginOptions.weightField ? rawData[i]?.[pluginOptions.weightField] : null) ?? 1);
+                if (weight <= 0) {
+                    continue; // Not part of the regression, so the line shouldn't extend to it either
+                }
+                dataPoints.push({ x: parsed.x, y: parsed.y, weight });
             }
 
             // Must be at least 3 points
