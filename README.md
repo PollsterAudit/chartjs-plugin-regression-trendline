@@ -24,7 +24,7 @@ Check out an example at [https://pollsteraudit.ca](https://pollsteraudit.ca/)
 ### On a webpage
 
 ```html
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-regression-trendline/dist/chartjs-plugin-regression-trendline.min.js"></script>
 ```
 Make sure chart.js is loaded first!  
