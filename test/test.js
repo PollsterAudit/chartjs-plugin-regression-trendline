@@ -229,6 +229,10 @@ function testCalculateWeightsFn() {
     assert.deepStrictEqual(points.map(p => p.size), [100, 200, 300]); // Order is left untouched
 }
 
+function testZScoreEmpty() {
+    assert.deepStrictEqual(WeightStrategies.calculateZScoreWeights([]), []);
+}
+
 testTranspose();
 testMultiply();
 testLinearSystem();
@@ -252,3 +256,4 @@ testLogarithmIgnoresInvalidPoints();
 testZeroWeight();
 testLargeDatasets();
 testCalculateWeightsFn();
+testZScoreEmpty();

@@ -76,7 +76,7 @@ export class WeightStrategies {
      */
     static calculateZScoreWeights(values) {
         const mean = values.reduce((a, b) => a + b, 0) / values.length;
-        const std = Math.sqrt(values.map(v => (v - mean) ** 2).reduce((a, b) => a + b) / values.length);
+        const std = Math.sqrt(values.map(v => (v - mean) ** 2).reduce((a, b) => a + b, 0) / values.length);
         return values.map(v => (v - mean) / (std || 1));
     }
 
