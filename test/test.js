@@ -142,6 +142,12 @@ function testPolynomialXRange() {
     }
 }
 
+function testPolynomialDegreeTooHigh() {
+    const data = [0, 1, 2, 3].map(x => ({ x, y: x * x }));
+    const predictor = RegressionCalculator.computeRegression(data, 'polynomial', 5);
+    data.forEach(p => assert(Math.abs(predictor(p.x) - p.y) < 1e-6));
+}
+
 testTranspose();
 testMultiply();
 testLinearSystem();
@@ -156,3 +162,4 @@ testLocalRegressionSharedXValues();
 testLocalRegressionLargeSpan();
 testLocalRegressionXRange();
 testPolynomialXRange();
+testPolynomialDegreeTooHigh();

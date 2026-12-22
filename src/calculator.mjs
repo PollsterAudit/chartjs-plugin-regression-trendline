@@ -143,12 +143,14 @@ export class RegressionCalculator {
         if (type === 'polynomial') {
             // Scale x to [0, 1], so that the solver behaves the same for any range of x-values
             const scale = Math.max(...x.map(Math.abs)) || 1;
+            // A polynomial of degree n can only be fitted using at least n + 1 distinct x-values
+            const polyDegree = Math.min(degree, new Set(x).size - 1);
             const X = [], Y = [];
             // For weighted least squares, multiply each row by the square root of its weight
             for (let i = 0; i < x.length; i++) {
                 const wSqrt = Math.sqrt(weights[i]);
                 X[i] = [];
-                for (let j = 0; j <= degree; j++) {
+                for (let j = 0; j <= polyDegree; j++) {
                     X[i][j] = wSqrt * Math.pow(x[i] / scale, j);
                 }
                 Y[i] = wSqrt * y[i];
