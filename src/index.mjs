@@ -1,4 +1,5 @@
 import {RegressionCalculator} from "./calculator.mjs";
+import {WeightStrategies} from "./weights.mjs";
 
 /**
  * Regression Trendline Plugin.
@@ -227,4 +228,5 @@ if (typeof window !== 'undefined' && window.Chart) {
     }
 }
 
-export { regressionPlugin }
+export { regressionPlugin, WeightStrategies };
+export default regressionPlugin;

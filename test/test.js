@@ -1,6 +1,9 @@
 import { Util } from "../src/util.mjs";
 import { RegressionCalculator } from "../src/calculator.mjs";
 import { WeightStrategies } from "../src/weights.mjs";
+import regressionTrendline from "../src/index.mjs";
+import { createRequire } from "module";
+import { existsSync } from "fs";
 import assert from "assert";
 
 function testTranspose() {
@@ -233,6 +236,12 @@ function testZScoreEmpty() {
     assert.deepStrictEqual(WeightStrategies.calculateZScoreWeights([]), []);
 }
 
+function testPackageEntry() {
+    const { main } = createRequire(import.meta.url)("../package.json");
+    assert(existsSync(new URL(`../${main}`, import.meta.url)), `${main} does not exist`);
+    assert.strictEqual(regressionTrendline.id, 'regressionTrendline');
+}
+
 testTranspose();
 testMultiply();
 testLinearSystem();
@@ -257,3 +266,4 @@ testZeroWeight();
 testLargeDatasets();
 testCalculateWeightsFn();
 testZScoreEmpty();
+testPackageEntry();

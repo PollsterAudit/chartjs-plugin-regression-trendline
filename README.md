@@ -45,6 +45,12 @@ import regressionTrendline from 'chartjs-plugin-regression-trendline';
 Chart.register(...registerables, regressionTrendline);
 ```
 
+`WeightStrategies` can be imported the same way:
+
+```js
+import { WeightStrategies } from 'chartjs-plugin-regression-trendline';
+```
+
 ---
 
 ## 🛠️ Usage
