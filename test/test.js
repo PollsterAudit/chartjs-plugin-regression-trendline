@@ -167,6 +167,15 @@ function testGaussJordanSolveScale() {
     }
 }
 
+function testLinearSmallXRange() {
+    const data = [0, 1, 2, 3, 4].map(i => ({ x: i * 1e-7, y: i }));
+    const predictor = RegressionCalculator.computeRegression(data, 'linear');
+    assert(Math.abs(predictor(4e-7) - 4) < 1e-6);
+    // All on the same x, there's no slope
+    const flat = RegressionCalculator.computeRegression([1, 2, 3].map(y => ({ x: 0.1, y })), 'linear');
+    assert(Math.abs(flat(5) - 2) < 1e-6);
+}
+
 testTranspose();
 testMultiply();
 testLinearSystem();
@@ -184,3 +193,4 @@ testPolynomialXRange();
 testPolynomialDegreeTooHigh();
 testSmallWeights();
 testGaussJordanSolveScale();
+testLinearSmallXRange();

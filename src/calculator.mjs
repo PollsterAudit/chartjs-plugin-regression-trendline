@@ -96,7 +96,7 @@ export class RegressionCalculator {
             const yMean = weightedMean(y);
             const denominator = weightedSum(x.map(xi => (xi - xMean) ** 2));
 
-            if (Math.abs(denominator) < 1e-10) {
+            if (denominator === 0 || new Set(x).size < 2) {
                 return () => yMean;
                 // equation: `y = ${yMean.toFixed(2)} (flat line)`
             }
