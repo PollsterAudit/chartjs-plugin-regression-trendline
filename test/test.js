@@ -148,6 +148,25 @@ function testPolynomialDegreeTooHigh() {
     data.forEach(p => assert(Math.abs(predictor(p.x) - p.y) < 1e-6));
 }
 
+function testSmallWeights() {
+    const data = Array.from({ length: 30 }, (_, i) => ({ x: i, y: i * i, weight: 1e-12 }));
+    for (const type of ['local', 'polynomial']) {
+        const predictor = RegressionCalculator.computeRegression(data, type, 2, 0.3);
+        assert(Math.abs(predictor(10) - 100) < 1e-6, `${type}: got ${predictor(10)}`);
+    }
+}
+
+function testGaussJordanSolveScale() {
+    // The size of the values should not change if a system is solvable
+    for (const scale of [1e-12, 1, 1e12]) {
+        const A = [[2 * scale, scale], [scale, 3 * scale]];
+        const solution = Util.gaussJordanSolve(A, [5 * scale, 7 * scale]);
+        assert(Math.abs(solution[0] - 1.6) < 1e-10 && Math.abs(solution[1] - 1.8) < 1e-10);
+        assert.deepStrictEqual(A, [[2 * scale, scale], [scale, 3 * scale]]); // Input is left untouched
+        assert.throws(() => Util.gaussJordanSolve([[scale, scale], [scale, scale]], [1, 1]));
+    }
+}
+
 testTranspose();
 testMultiply();
 testLinearSystem();
@@ -163,3 +182,5 @@ testLocalRegressionLargeSpan();
 testLocalRegressionXRange();
 testPolynomialXRange();
 testPolynomialDegreeTooHigh();
+testSmallWeights();
+testGaussJordanSolveScale();

@@ -23,8 +23,10 @@ export class Util {
     // A is assumed to be a square matrix and b an array.
     static gaussJordanSolve(A, b) {
         const n = A.length;
-        // Create augmented matrix [A | b]
-        for (let i = 0; i < n; i++) A[i] = [...A[i], b[i]];
+        // Pivots are compared to the size of the values in the matrix, since those can be of any magnitude
+        const epsilon = Number.EPSILON * n * Math.max(...A.map(row => Math.max(...row.map(Math.abs))));
+        // Create augmented matrix [A | b], without modifying the original matrix
+        A = A.map((row, i) => [...row, b[i]]);
 
         // Forward elimination
         for (let i = 0; i < n; i++) {
@@ -39,7 +41,7 @@ export class Util {
             [A[i], A[maxRow]] = [A[maxRow], A[i]];
 
             // Check for zero pivot (singular matrix)
-            if (Math.abs(A[i][i]) < 1e-10) {
+            if (!(Math.abs(A[i][i]) > epsilon)) {
                 throw new Error("Matrix is singular or nearly singular");
             }
 
