@@ -64,18 +64,21 @@ const regressionPlugin = {
             // Use a linear trendline when there are only 3 points
             let type = uniqueXCount < 4 ? 'linear' : (pluginOptions.type || 'local');
             const degree = pluginOptions.degree ?? (type === 'local' ? 2 : 1);
-            const steps = pluginOptions.steps || Math.min(50, Math.max(2, uniqueXCount / 2));
+            const steps = Math.ceil(pluginOptions.steps || Math.min(50, Math.max(2, uniqueXCount / 2)));
 
             const regression = RegressionCalculator.computeRegression(dataPoints, type, degree, span);
 
-            // Determine dynamic resolution based on chart width
-            const xMin = meta.xScale.min;
-            const xMax = meta.xScale.max;
-            const step = (xMax - xMin) / steps;
+            // Only draw the visible part of the line, without extending past the first & last points
+            const xMin = Math.max(meta.xScale.min, dataPoints.reduce((min, p) => Math.min(min, p.x), Infinity));
+            const xMax = Math.min(meta.xScale.max, dataPoints.reduce((max, p) => Math.max(max, p.x), -Infinity));
+            if (xMin >= xMax) {
+                clearDatasetCache();
+                return;
+            }
 
             const points = [];
-            for (let i = -1; i <= steps + 1; i++) {
-                const x = xMin + i * step;
+            for (let i = 0; i <= steps; i++) {
+                const x = xMin + (xMax - xMin) * i / steps;
                 const y = regression(x);
                 if (isFinite(y)) {
                     points.push({ x, y });
@@ -151,7 +154,7 @@ const drawLinearTrendline = (ctx, points, px, py) => {
     }
 
     ctx.beginPath();
-    for (let i = 0; i < points.length - 1; i++) {
+    for (let i = 0; i < points.length; i++) {
         const point = points[i];
         const x = px(point);
         const y = py(point);
@@ -165,7 +168,7 @@ const drawLinearTrendline = (ctx, points, px, py) => {
 };
 
 const drawCurvedTrendline = (ctx, points, px, py) => {
-    if (points.length < 4) {
+    if (points.length < 2) {
         return;
     }
 
