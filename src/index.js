@@ -99,7 +99,7 @@ const regressionPlugin = {
             return;
         }
 
-        const { ctx } = chart;
+        const { ctx, chartArea } = chart;
 
         const borderWidth = pluginOptions.borderWidth || 2;
 
@@ -119,41 +119,42 @@ const regressionPlugin = {
 
             const { xScale, yScale } = chart.getDatasetMeta(datasetIndex);
 
+            ctx.save();
+            // Hide anything outside the chart area
+            ctx.beginPath();
+            ctx.rect(chartArea.left, chartArea.top, chartArea.width, chartArea.height);
+            ctx.clip();
+
             ctx.lineWidth = borderWidth;
             ctx.strokeStyle = color;
 
             if (type === 'linear' || type === 'exponential' || type === 'logarithmic' || type === 'power') {
                 drawLinearTrendline(ctx, points,
                     pt => xScale.getPixelForValue(pt.x),
-                    pt => yScale.getPixelForValue(pt.y),
-                    chart.chartArea
+                    pt => yScale.getPixelForValue(pt.y)
                 );
             } else { // Local & Polynomial
                 drawCurvedTrendline(ctx, points,
                     pt => xScale.getPixelForValue(pt.x),
-                    pt => yScale.getPixelForValue(pt.y),
-                    chart.chartArea
+                    pt => yScale.getPixelForValue(pt.y)
                 );
             }
 
-            ctx.save();
             ctx.restore();
         });
     }
 };
 
-const drawLinearTrendline = (ctx, points, px, py, bounds) => {
+const drawLinearTrendline = (ctx, points, px, py) => {
     if (points.length < 2) {
         return;
     }
 
-    const clamp = (val, min, max) => Math.max(min, Math.min(max, val));
-
     ctx.beginPath();
     for (let i = 0; i < points.length - 1; i++) {
         const point = points[i];
-        const x = clamp(px(point), bounds.left, bounds.right);
-        const y = clamp(py(point), bounds.top, bounds.bottom);
+        const x = px(point);
+        const y = py(point);
         if (i === 0) {
             ctx.moveTo(x, y);
         } else {
@@ -163,19 +164,15 @@ const drawLinearTrendline = (ctx, points, px, py, bounds) => {
     ctx.stroke();
 };
 
-const drawCurvedTrendline = (ctx, points, px, py, bounds) => {
+const drawCurvedTrendline = (ctx, points, px, py) => {
     if (points.length < 4) {
         return;
     }
 
-    const clamp = (val, min, max) => Math.max(min, Math.min(max, val));
     const line = new Path2D();
     const tension = 0.5;
 
-    line.moveTo(
-        clamp(px(points[0]), bounds.left, bounds.right),
-        clamp(py(points[0]), bounds.top, bounds.bottom)
-    );
+    line.moveTo(px(points[0]), py(points[0]));
 
     for (let i = 0; i < points.length - 1; i++) {
         const p0 = points[i - 1] || points[i];
@@ -193,14 +190,7 @@ const drawCurvedTrendline = (ctx, points, px, py, bounds) => {
         const cp1y = y1 + (y2 - py(p0)) / 6 * tension;
         const cp2y = y2 - (py(p3) - y1) / 6 * tension;
 
-        line.bezierCurveTo(
-            clamp(cp1x, bounds.left, bounds.right),
-            clamp(cp1y, bounds.top, bounds.bottom),
-            clamp(cp2x, bounds.left, bounds.right),
-            clamp(cp2y, bounds.top, bounds.bottom),
-            clamp(x2, bounds.left, bounds.right),
-            clamp(y2, bounds.top, bounds.bottom)
-        );
+        line.bezierCurveTo(cp1x, cp1y, cp2x, cp2y, x2, y2);
     }
 
     ctx.stroke(line);
