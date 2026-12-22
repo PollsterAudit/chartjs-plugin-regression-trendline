@@ -59,8 +59,9 @@ export class RegressionCalculator {
 
             // Multiply the tricube weight with the custom point weight
             const W = neighbors.map(({ point, dist }) => tricube(dist) * (point.weight || 1));
+            // Center on x0 and scale to [-1, 1], so that the solver behaves the same for any range of x-values
             const X = neighbors.map(({ point }) =>
-                Array.from({ length: localDegree + 1 }, (_, d) => Math.pow(point.x, d))
+                Array.from({ length: localDegree + 1 }, (_, d) => Math.pow((point.x - x0) / maxDist, d))
             );
             const Y = neighbors.map(({ point }) => point.y);
 
@@ -75,7 +76,7 @@ export class RegressionCalculator {
             );
             const coeffs = Util.gaussJordanSolve(XTWX, XTWY);
 
-            return coeffs.reduce((sum, c, i) => sum + c * (x0 ** i), 0);
+            return coeffs[0]; // x0 is at 0, so only the constant is left
         };
         // equation: `local regression (degree ${degree}, span ${span})`
     }

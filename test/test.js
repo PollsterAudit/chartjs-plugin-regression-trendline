@@ -117,6 +117,20 @@ function testLocalRegressionLargeSpan() {
     assert(Math.abs(predictor(5) - 17) < 1e-6);
 }
 
+function testLocalRegressionXRange() {
+    // From tiny decimals to timestamps, the range of the x-values should not change the result
+    const curve = i => 40 + Math.sin(i / 10);
+    const points = Array.from({ length: 100 }, (_, i) => ({ x: i, y: curve(i) }));
+    const expected = RegressionCalculator.computeRegression(points, 'local', 2, 0.3);
+    for (const [start, step] of [[0, 1e-6], [1.7e12, 86400000]]) {
+        const data = points.map(p => ({ x: start + p.x * step, y: p.y }));
+        const predictor = RegressionCalculator.computeRegression(data, 'local', 2, 0.3);
+        for (let i = 0; i < 100; i++) {
+            assert(Math.abs(predictor(start + i * step) - expected(i)) < 1e-6, `step=${step}, i=${i}`);
+        }
+    }
+}
+
 testTranspose();
 testMultiply();
 testLinearSystem();
@@ -129,3 +143,4 @@ testQuadraticFit();
 testLocalRegressionSmallDatasets();
 testLocalRegressionSharedXValues();
 testLocalRegressionLargeSpan();
+testLocalRegressionXRange();
