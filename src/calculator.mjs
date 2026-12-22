@@ -5,6 +5,14 @@ import {Util} from "./util.mjs";
  */
 export class RegressionCalculator {
     static computeRegression(data, type = 'linear', degree = 2, span = 0.3) {
+        // Default missing or invalid weights to 1, and ignore points that don't have any weight
+        data = data
+            .map(p => ({ ...p, weight: Number.isFinite(p.weight) ? p.weight : 1 }))
+            .filter(p => p.weight > 0);
+        if (!data.length) {
+            return () => NaN;
+        }
+
         // log(x) can't be shifted, so these need the original x-values
         if (type === 'logarithmic' || type === 'power') {
             return RegressionCalculator.fallbackRegression(data, type, degree);

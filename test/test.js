@@ -199,6 +199,16 @@ function testLogarithmIgnoresInvalidPoints() {
     assert(Math.abs(exp(5) - Math.exp(5)) < 1e-6);
 }
 
+function testZeroWeight() {
+    const data = Array.from({ length: 12 }, (_, i) => ({ x: i + 1, y: i + 1, weight: 1 }));
+    const outliers = [{ x: 5, y: 1000, weight: 0 }, { x: 6, y: 1000, weight: -1 }];
+    for (const type of ['local', 'linear', 'polynomial', 'power']) {
+        const predictor = RegressionCalculator.computeRegression([...data, ...outliers], type, 2, 0.3);
+        assert(Math.abs(predictor(5) - 5) < 1e-6, `${type}: got ${predictor(5)}`);
+    }
+    assert(Number.isNaN(RegressionCalculator.computeRegression(outliers, 'local')(5)));
+}
+
 testTranspose();
 testMultiply();
 testLinearSystem();
@@ -219,3 +229,4 @@ testGaussJordanSolveScale();
 testLinearSmallXRange();
 testLogarithmicAndPower();
 testLogarithmIgnoresInvalidPoints();
+testZeroWeight();
