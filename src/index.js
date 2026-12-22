@@ -63,7 +63,7 @@ const regressionPlugin = {
 
             // Use a linear trendline when there are only 3 points
             let type = uniqueXCount < 4 ? 'linear' : (pluginOptions.type || 'local');
-            const degree = pluginOptions.degree ?? (type === 'local' ? 2 : 1);
+            const degree = pluginOptions.degree ?? 2;
             // Local regressions follow the data, all other types are smooth curves no matter how many points there are
             const defaultSteps = type === 'local' ? Math.min(50, Math.max(2, uniqueXCount / 2)) : 50;
             const steps = Math.ceil(pluginOptions.steps || defaultSteps);

@@ -93,7 +93,7 @@ const config = {
 | `hidden`      | `boolean`                                                                          | Overrides the dataset hidden flag                                                                 |
 | `type`        | `'local' \| 'linear' \| 'exponential' \| 'logarithmic' \| 'power' \| 'polynomial'` | Type of regression                                                                                |
 | `span`        | `number (0–1)`                                                                     | For local regression: percentage of data in the neighborhood                                      |
-| `degree`      | `number (0–3+)`                                                                    | Degree of polynomial for local regression. 0 = constant, 1 = linear, etc. Not recommended above 3 |
+| `degree`      | `number (0–3+)`                                                                    | Degree of polynomial for local & polynomial regression. 0 = constant, 1 = linear, etc. Defaults to 2. Not recommended above 3 |
 | `steps`       | `number (≥2)`                                                                      | Number of points to use for drawing the trendline                                                 |
 | `weightField` | `string`                                                                           | Name of a field in the data to use as weight. Defaults to 1 if not provided                       |
 | `color`       | `color`                                                                            | Trendline color. Defaults to dataset color                                                        |
