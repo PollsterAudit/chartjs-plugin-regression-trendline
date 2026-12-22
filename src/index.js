@@ -11,7 +11,6 @@ const regressionPlugin = {
     afterDatasetsUpdate(chart) {
         const pluginOptions = chart.options.plugins?.regressionTrendline;
         if (!pluginOptions?.enabled) {
-            chart.regressionTrendlineCacheType = null
             chart.regressionTrendlineCache = null;
             return;
         }
@@ -83,11 +82,10 @@ const regressionPlugin = {
                 }
             }
 
-            chart.regressionTrendlineCacheType = type;
             if (!chart.regressionTrendlineCache) {
                 chart.regressionTrendlineCache = [];
             }
-            chart.regressionTrendlineCache[datasetIndex] = points;
+            chart.regressionTrendlineCache[datasetIndex] = { type, points };
         });
     },
 
@@ -97,13 +95,12 @@ const regressionPlugin = {
             return;
         }
 
-        if (!chart.regressionTrendlineCacheType || !chart.regressionTrendlineCache) {
+        if (!chart.regressionTrendlineCache) {
             return;
         }
 
         const { ctx } = chart;
 
-        const type = chart.regressionTrendlineCacheType;
         const borderWidth = pluginOptions.borderWidth || 2;
 
         chart.data.datasets.forEach((dataset, datasetIndex) => {
@@ -114,10 +111,11 @@ const regressionPlugin = {
 
             const color = pluginOptions.color || (dataset.borderColor || 'rgba(0,0,0,0.6)');
 
-            const points = chart.regressionTrendlineCache[datasetIndex];
-            if (!points) {
+            const cache = chart.regressionTrendlineCache[datasetIndex];
+            if (!cache) {
                 return;
             }
+            const { type, points } = cache;
 
             const { xScale, yScale } = chart.getDatasetMeta(datasetIndex);
 
